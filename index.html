@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEscudriñar 通信試験 V7（試験用・データなし）</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;margin:0;padding:16px;max-width:640px;margin-inline:auto;line-height:1.6}
+h1{font-size:1.2rem}
+label{display:block;margin-top:12px;font-weight:bold}
+input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin-top:4px}
+button{font-size:16px;padding:12px;margin:10px 8px 0 0}
+pre{background:#f3f3f3;padding:10px;white-space:pre-wrap;word-break:break-all}
+.ok{color:#0a7a2f;font-weight:bold}.ng{color:#b00020;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>通信試験 V7（試験用ページ。聖句ノートのデータは入っていません）</h1>
+<p>GASの試験用ウェブアプリのURLと、試験用の合言葉を入れて、ボタンを押します。</p>
+<label for="url">GASのURL（…/exec で終わるもの）</label>
+<input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+<label for="pass">試験用の合言葉</label>
+<input id="pass" type="text" autocomplete="off">
+<button id="b1">① 正しい合言葉で送る</button>
+<button id="b2">② わざと違う合言葉で送る</button>
+<h2>結果</h2>
+<p id="verdict"></p>
+<pre id="log">（まだ送っていません）</pre>
+<h2>この端末の情報</h2>
+<pre id="env"></pre>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+$("env").textContent="ページの場所: "+location.origin+"\n"+navigator.userAgent;
+async function run(useWrong){
+  const url=$("url").value.trim(), pass=$("pass").value;
+  const v=$("verdict"), log=$("log");
+  v.className=""; v.textContent="送信中…"; log.textContent="";
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(url)){
+    v.className="ng"; v.textContent="URLの形が違います（https://script.google.com/macros/s/…/exec）"; return;
+  }
+  const body=JSON.stringify({action:"ping",pass:useWrong?(pass+"x"):pass,sentAt:new Date().toISOString()});
+  const t0=performance.now();
+  try{
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,redirect:"follow"});
+    const ms=Math.round(performance.now()-t0);
+    const text=await res.text();
+    let j=null; try{j=JSON.parse(text);}catch(e){}
+    log.textContent="HTTP状態: "+res.status+"\n時間: "+ms+"ミリ秒\n応答（先頭300字）:\n"+text.slice(0,300);
+    if(j&&useWrong===false&&j.ok===true){v.className="ok";v.textContent="成功：送れて、応答も読めました（合言葉が合った）";}
+    else if(j&&useWrong===true&&j.ok===false&&j.error==="auth"){v.className="ok";v.textContent="成功：違う合言葉は、期待どおり断られました";}
+    else {v.className="ng";v.textContent="想定と違う応答です（下の結果を教えてください）";}
+  }catch(e){
+    v.className="ng"; v.textContent="失敗：応答を読めませんでした（通信の制限の可能性）";
+    log.textContent="エラー: "+String(e);
+  }
+}
+$("b1").addEventListener("click",()=>run(false));
+$("b2").addEventListener("click",()=>run(true));
+</script>
+</body>
+</html>
