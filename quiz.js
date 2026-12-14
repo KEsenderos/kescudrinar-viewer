@@ -1,5 +1,6 @@
-/* KEscudriñar quiz.js v1.0（書章節クイズ3：画面・端末への保存・同期）
- * 仕様書：KEscudriñar_クイズ機能_仕様書_v1.0.md（同じ版）
+/* KEscudriñar quiz.js v1.4（書章節クイズ3：画面・端末への保存・同期）
+ * 仕様書：KEscudriñar_クイズ機能_仕様書_v1.4.md（同じ版）
+ * v1.4の変更：問題文に【聖句本文】＜含まれる原則＞＜考慮すべき場面＞を足した（qAddBlock）。不正解の答え画面では聖句本文を繰り返さない。
  * 先に読み込むもの：versetable.js（節数の表）・quizcore.js（計算）。app.js より前に読み込む。
  * app.js の道具（state・el・$・clear・lsGet・lsSet・lsDel）は、画面を描くときに使う（読み込み時には使わない）。
  * 保管された文章・メモは、必ず textContent で出す（HTMLとして解釈しない）。 */
@@ -212,6 +213,15 @@ function renderQuizStart(v) {
   var st = el('p', 'hint'); st.id = 'qsync'; v.appendChild(st); qRefreshStatus();
   v.appendChild(qBtn('今すぐ同期', 'btn sub', function () { qSync().then(function () { if (state.tab === 'quiz' && Q.phase === 'start') renderQuiz(); }); }));
 }
+/** 問題文の1項目を足す。本文が空（空白だけ含む）なら、見出しごと何も足さない。文字は textContent で出す。 */
+function qAddBlock(card, label, text) {
+  var s = String(text == null ? '' : text);
+  if (!s.trim()) return;
+  var b = el('div', 'qblock');
+  b.appendChild(el('div', 'lbl', label));
+  b.appendChild(el('div', 'body', s));
+  card.appendChild(b);
+}
 function qCur() { return Q.set.qs[Q.set.i]; }
 function renderQuestion(v) {
   var S = Q.set, q = qCur(), n = state.idx.byId[q.noteId], answered = Q.phase === 'ans';
@@ -221,8 +231,11 @@ function renderQuestion(v) {
   v.appendChild(head);
 
   var card = el('div', 'qcard');
-  if (n.meaning) { card.appendChild(el('div', 'lbl', '【意味】')); card.appendChild(el('div', 'body', n.meaning)); }
-  if (n.analogy) { card.appendChild(el('div', 'lbl', '【例え】')); card.appendChild(el('div', 'body', n.analogy)); }
+  qAddBlock(card, '【意味】', n.meaning);
+  qAddBlock(card, '【例え】', n.analogy);
+  qAddBlock(card, '【聖句本文】', n.verse);
+  qAddBlock(card, '＜含まれる原則＞', n.principles);
+  qAddBlock(card, '＜考慮すべき場面＞', n.scenes);
   v.appendChild(card);
 
   // ヒント（自分のメモ）
@@ -274,7 +287,6 @@ function renderAnswerPanel(v, q, n, memo) {
   box.appendChild(el('div', 'qverdict', ok ? '◯ 正解！' : '× 不正解'));
   if (!ok) {
     box.appendChild(el('div', 'qcorrect', '正解：' + q.choices[q.correctIndex].label));
-    if (n.verse) box.appendChild(el('div', 'body qverse', n.verse));
   }
   v.appendChild(box);
   Q.memoBox = null;

@@ -2,7 +2,9 @@
 @media (prefers-color-scheme:dark){:root{--bg:#121214;--fg:#ececf0;--sub:#9a9aa3;--card:#1c1c20;--line:#33333a;--accent:#7fa6dc;--accent-fg:#101018;--warn:#ff8a80;--warnbg:#3a1d1b;--stale:#4a3d10}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;-webkit-text-size-adjust:100%}
-#status{position:sticky;top:0;z-index:5;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-size:14px;background:var(--card);border-bottom:1px solid var(--line);color:var(--sub)}
+#appbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:var(--card);border-bottom:1px solid var(--line);font-weight:700;color:var(--accent)}
+#appbar img{width:28px;height:28px;border-radius:6px;display:block}
+#status{position:sticky;top:calc(44px + env(safe-area-inset-top));z-index:5;padding:6px 12px;font-size:14px;background:var(--card);border-bottom:1px solid var(--line);color:var(--sub)}
 #status.bad{background:var(--warnbg);color:var(--warn)}
 #status.stale{background:var(--stale);color:var(--fg)}
 main{padding:12px 12px calc(76px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
@@ -62,3 +64,7 @@ button.qnext{width:100%;font-size:18px;min-height:56px}
 .qresult{margin:12px 0;padding:28px 12px;border-radius:16px;background:#000;text-align:center}
 .qscore{font-size:96px;font-weight:700;line-height:1.1}
 .qsub{color:#fff;font-size:20px;margin-top:6px}
+
+/* ===== v1.4 問題文の各項目 ===== */
+.qblock{margin:0}
+.qblock .body{line-height:1.8}
