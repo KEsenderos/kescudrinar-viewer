@@ -1,5 +1,6 @@
-/* KEscudriñar quizcore.js v1.0（書章節クイズ3：画面を持たない計算の部品）
- * 仕様書：KEscudriñar_クイズ機能_仕様書_v1.0.md（同じ版）
+/* KEscudriñar quizcore.js v1.6（書章節クイズ3：画面を持たない計算の部品）
+ * 仕様書：KEscudriñar_クイズ機能_仕様書_v1.6.md（同じ版）
+ * v1.6の変更：ヒントの間違い率の文を「まちがい」から「間違い」へ（errorText の1語だけ）。
  * 役割：選択肢づくり・出題の優先・得点・成績の合算。画面にも通信にも触らない（試験しやすくするため）。
  * 聖句の位置：{b:書番号, c1, v1, c2, v2}（始まりの章・節〜終わりの章・節）。節数の表 T は KEQ_VERSES（書番号→章ごとの節数の配列）。 */
 'use strict';
@@ -245,7 +246,7 @@ var QC = (function () {
   }
   function errorText(stat) {
     if (!stat || !stat.n) return 'まだ解いていません';
-    return 'これまで' + stat.n + '回中' + (stat.n - stat.ok) + '回まちがい';
+    return 'これまで' + stat.n + '回中' + (stat.n - stat.ok) + '回間違い';
   }
   /** results：[{ok:0/1, hint:0/1}] → 100点満点。ヒントなしの正解＝1、ヒントを見た正解＝0.7、不正解＝0（5問なら20点・14点・0点） */
   function score(results) {

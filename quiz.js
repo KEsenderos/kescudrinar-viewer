@@ -1,6 +1,8 @@
-/* KEscudriñar quiz.js v1.4（書章節クイズ3：画面・端末への保存・同期）
- * 仕様書：KEscudriñar_クイズ機能_仕様書_v1.4.md（同じ版）
+/* KEscudriñar quiz.js v1.6（書章節クイズ3：画面・端末への保存・同期）
+ * 仕様書：KEscudriñar_クイズ機能_仕様書_v1.6.md（同じ版）
  * v1.4の変更：問題文に【聖句本文】＜含まれる原則＞＜考慮すべき場面＞を足した（qAddBlock）。不正解の答え画面では聖句本文を繰り返さない。
+ * v1.5の変更：問題文の順番を、【聖句本文】→【意味】→【例え】→＜含まれる原則＞→＜考慮すべき場面＞にした（聖句本文を先頭へ）。
+ * v1.6の変更：進み具合の表示を「もんだい 1 / 5」から「問題 1 / 5」へ（quizcore.js の「まちがい」も「間違い」へ）。
  * 先に読み込むもの：versetable.js（節数の表）・quizcore.js（計算）。app.js より前に読み込む。
  * app.js の道具（state・el・$・clear・lsGet・lsSet・lsDel）は、画面を描くときに使う（読み込み時には使わない）。
  * 保管された文章・メモは、必ず textContent で出す（HTMLとして解釈しない）。 */
@@ -226,14 +228,14 @@ function qCur() { return Q.set.qs[Q.set.i]; }
 function renderQuestion(v) {
   var S = Q.set, q = qCur(), n = state.idx.byId[q.noteId], answered = Q.phase === 'ans';
   var head = el('div', 'row qhead');
-  head.appendChild(el('div', 'qprog', 'もんだい ' + (S.i + 1) + ' / ' + S.qs.length));
+  head.appendChild(el('div', 'qprog', '問題 ' + (S.i + 1) + ' / ' + S.qs.length));
   head.appendChild(qBtn('やめる', 'btn sub qquit', function () { qClearTimer(); Q.phase = 'start'; Q.set = null; renderQuiz(); }));
   v.appendChild(head);
 
   var card = el('div', 'qcard');
+  qAddBlock(card, '【聖句本文】', n.verse);
   qAddBlock(card, '【意味】', n.meaning);
   qAddBlock(card, '【例え】', n.analogy);
-  qAddBlock(card, '【聖句本文】', n.verse);
   qAddBlock(card, '＜含まれる原則＞', n.principles);
   qAddBlock(card, '＜考慮すべき場面＞', n.scenes);
   v.appendChild(card);
