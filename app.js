@@ -1,9 +1,10 @@
-/* KEscudriñar 閲覧アプリ app.js v0.9.3
- * 仕様書：KEscudriñar_閲覧アプリ_仕様書_v0.9.3.md（同じ版）
- * 読むだけ。保管された文章は必ず textContent で出す（HTMLとして解釈しない）。 */
+/* KEscudriñar 閲覧アプリ app.js v1.0
+ * 仕様書：KEscudriñar_閲覧アプリ_仕様書_v0.9.3.md（目録・検索）／KEscudriñar_クイズ機能_仕様書_v1.0.md（同じ版。クイズは quiz.js）
+ * v0.9.3からの変更は「v1.0」と書いた3か所だけ（版・タブ・ログアウト）。
+ * 目録は読むだけ。保管された文章は必ず textContent で出す（HTMLとして解釈しない）。 */
 'use strict';
 
-var APP_VERSION = '0.9.3';
+var APP_VERSION = '1.0';
 var DB_NAME = 'kescudrinar', DB_STORE = 'snapshot', DB_KEY = 'main';
 var PAGE = 20;                 // 新着の1回の件数（W2）
 var STALE_DAYS = 3;            // 最終同期がこれ以上前なら帯を目立たせる
@@ -82,6 +83,7 @@ function saveConfig(url, pass) {
 function clearAll() {
   ['ks_url', 'ks_pass', 'ks_tab', 'ks_mode', 'ks_checked'].forEach(lsDel);
   state.cfg = { url: '', pass: '' }; state.data = null; state.idx = null; state.checkedAt = ''; state.net = '';
+  if (typeof quizClearAll === 'function') quizClearAll();   // v1.0：クイズの控えと未送信の記録も消す
   return idbSet(null);
 }
 
@@ -255,10 +257,12 @@ function render() {
   var configured = state.cfg.url && state.cfg.pass;
   var tab = configured ? state.tab : 'settings';
   $('tabs').hidden = !configured;
-  ['new', 'verse', 'tags', 'settings'].forEach(function (t) { $('view-' + t).hidden = (t !== tab); });
+  ['new', 'verse', 'tags', 'quiz', 'settings'].forEach(function (t) { $('view-' + t).hidden = (t !== tab); });   // v1.0：quiz を追加
   Array.prototype.forEach.call($('tabs').children, function (b) { b.className = b.getAttribute('data-tab') === tab ? 'on' : ''; });
   setStatus();
-  if (tab === 'new') renderNew(); else if (tab === 'verse') renderVerse(); else if (tab === 'tags') renderTags(); else renderSettings();
+  if (tab === 'new') renderNew(); else if (tab === 'verse') renderVerse(); else if (tab === 'tags') renderTags();
+  else if (tab === 'quiz') { if (typeof renderQuiz === 'function') renderQuiz(); }   // v1.0
+  else renderSettings();
 }
 function renderNew() {
   var v = $('view-new'); clear(v);

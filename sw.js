@@ -1,8 +1,8 @@
-/* KEscudriñar Service Worker v0.9.3
+/* KEscudriñar Service Worker v1.0
  * アプリ本体のファイルだけを端末に保存する。通信先のAPI（別のサイト）の応答は保存しない。
  * キャッシュ名を上げると、古い保存が捨てられる。 */
-var CACHE = 'kescudrinar-0.9.3';
-var FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var CACHE = 'kescudrinar-1.0';
+var FILES = ['./', 'index.html', 'style.css', 'app.js', 'versetable.js', 'quizcore.js', 'quiz.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
