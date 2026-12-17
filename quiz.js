@@ -315,8 +315,16 @@ function qNext() {
     Q.memoBox = null;
   }
   S.i++; S.hintUsed = false; S.hintOpen = false; S.picked = -1;
-  if (S.i >= S.qs.length) { qFinish(); return; }
-  Q.phase = 'ask'; renderQuiz();
+  if (S.i >= S.qs.length) { qFinish(); qScrollTop(); return; }
+  Q.phase = 'ask'; renderQuiz(); qScrollTop();
+}
+// v1.8: 次の問題・結果画面を、いつも最上段から読めるようにする（滑らかさなし・即移動）
+function qScrollTop() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  var m = document.getElementById('main'); if (m) m.scrollTop = 0;
+  var qv = document.getElementById('view-quiz'); if (qv) qv.scrollTop = 0;
 }
 function qFinish() {
   var S = Q.set, sc = QC.score(S.results);
