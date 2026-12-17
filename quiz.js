@@ -281,6 +281,7 @@ function qAnswer(i) {
   qEnqueue({ t: 'ans', id: QC.newId('a', qRng, Date.now()), at: new Date().toISOString(), note: q.noteId, ok: ok, hint: hint, pat: q.pat, set: S.id });
   Q.phase = 'ans';
   renderQuiz();
+  qScrollBottom();
   if (ok) { qClearTimer(); Q.timer = setTimeout(function () { Q.timer = null; qNext(); }, Q_AUTO_MS); }
 }
 function renderAnswerPanel(v, q, n, memo) {
@@ -317,6 +318,17 @@ function qNext() {
   S.i++; S.hintUsed = false; S.hintOpen = false; S.picked = -1;
   if (S.i >= S.qs.length) { qFinish(); qScrollTop(); return; }
   Q.phase = 'ask'; renderQuiz(); qScrollTop();
+}
+// v1.9: 回答したら、正誤の表示と「次へ」が見える最下段へ即移動する
+function qScrollBottom() {
+  function go() {
+    var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    window.scrollTo(0, h);
+    document.documentElement.scrollTop = h;
+    document.body.scrollTop = h;
+  }
+  go();
+  if (window.requestAnimationFrame) window.requestAnimationFrame(go);
 }
 // v1.8: 次の問題・結果画面を、いつも最上段から読めるようにする（滑らかさなし・即移動）
 function qScrollTop() {
